@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ну и сколько ты потратил?</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">Phineas</div>
+        <nav class="nav">
+            <a href="/" class="active" aria-current="page">Покупки</a>
+            <a href="/category">Категории</a>
+            <a href="/store">Магазины</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="app">
+            <header class="topbar">
+                <div>
+                    <h1>Расходы</h1>
+                    <p class="sub">{{.Purchases.Count}} ⋅ {{.Purchases.Price}} ₽</p>
+                </div>
+                <button class="button-add" data-modal-open="modal-purchase">Добавить трату</button>
+            </header>
+
+            <form id="filters-form" method="GET" action="/">
+            <div class="filters">
+                    <label class="filter">
+                        <span>Месяц</span>
+                        <select name="month" onchange="this.form.submit()">
+                            {{range .Months}}
+                                <option value="{{.DateOnly}}" {{if eq .DateOnly $.Filters.Month}}selected{{end}}>
+                                    {{.DateOutputFormat}}
+                                </option>
+                            {{end}}
+                        </select>
+                    </label>
+                    <label class="filter">
+                        <span>Категория</span>
+                        <select name="category" onchange="this.form.submit()">
+                                <option value="0" {{if eq .ID $.Filters.CategoryID}}selected{{end}}>Все категории</option>
+                            {{range .Categories}}
+                                <option value="{{.ID}}" {{if eq .ID $.Filters.CategoryID}}selected{{end}}>
+                                    {{.Emoji}} {{.Name}}
+                                </option>
+                            {{end}}
+                        </select>
+                    </label>
+                    <label class="filter">
+                        <span>Магазин</span>
+                        <select name="store" onchange="this.form.submit()">
+                                <option value="0" {{if eq .ID $.Filters.StoreID}}selected{{end}}>Все магазины</option>
+                            {{range .Stores}}
+                                <option value="{{.ID}}" {{if eq .ID $.Filters.StoreID}}selected{{end}}>
+                                    {{.Emoji}} {{.Name}}
+                                </option>
+                            {{end}}
+                        </select>
+                    </label>
+            </div>
+            </form>
+
+            {{range .Purchases.Purchases}}
+                <section class="day">
+                    <div class="day-head">
+                        <span class="day-date">{{.Date}}</span>
+                        <span class="day-meta">{{.Count}} ⋅ {{.Price}} ₽</span>
+                    </div>
+                    <ul class="items">
+                        {{range .Purchases}}
+                            <li class="item">
+                                <span class="item-name">{{.ProductName}}</span>
+                                <span class="item-quantity">×{{.Quantity}}</span>
+                                <span class="item-price">{{.Price}} ₽</span>
+                                <span class="item-cat">{{.Category.Emoji}} {{.Category.Name}}</span>
+                                <span class="item-store">{{.Store.Emoji}} {{.Store.Name}}</span>
+                                <form method="POST" action="/purchase/delete" class="inline-form">
+                                    <input type="hidden" name="id" value="{{.ID}}">
+                                    <button class="del" aria-label="Удалить">✕</button>
+                                </form>
+                            </li>
+                        {{end}}
+                    </ul>
+                </section>
+            {{end}}
+        </div>
+    </main>
+
+    <dialog class="modal" id="modal-purchase">
+        <form method="POST" action="/purchase/add" class="modal-form">
+            <h2 class="modal-title">Очередная трата...</h2>
+
+            <div class="form-field">
+                <label for="p-name">Название товара</label>
+                <input id="p-name" type="text" name="product-name" placeholder="porsche 911" required autofocus>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="p-price">Цена</label>
+                    <div class="input-suffix">
+                        <input id="p-price" type="number" name="product-price" min="0" step="1" placeholder="0" required>
+                        <span>₽</span>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label class="p-quantity">Количество/кг</label>
+                    <input id="p-quantity" type="number" name="product-quantity" min="0.01" step="0.01" value="1">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="p-cat">Категория</label>
+                    <select id="p-cat" name="product-category">
+                        {{range .Categories}}
+                        <option value="{{.ID}}">
+                            {{.Emoji}} {{.Name}}
+                        </option>
+                        {{end}}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="p-store">Магазин</label>
+                    <select id="p-store" name="product-store">
+                        {{range .Stores}}
+                        <option value="{{.ID}}">
+                            {{.Emoji}} {{.Name}}
+                        </option>
+                        {{end}}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="p-date">Дата</label>
+                <input id="p-date" type="date" name="product-date" value="{{.Today}}">
+            </div>
+
+            <div class="modal-actions">
+                <button class="button-secondary" type="button" data-modal-close>Отмена</button>
+                <button class="button-primary" type="submit">Добавить</button>
+            </div>
+
+            <p class="modal-footnote">Условий богатства, по-моему, два: во-первых, иметь необходимое и, во-вторых довольствоваться им</p>
+        </form>
+    </dialog>
+
+    <div id="toasts" aria-live="polite"></div>
+</body>
+</html>

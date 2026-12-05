@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Траты по категориям</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">Phineas</div>
+        <nav class="nav">
+            <a href="/">Покупки</a>
+            <a href="/category" class="active" aria-current="page">Категории</a>
+            <a href="/store">Магазины</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="app">
+            <header class="topbar">
+                <div>
+                    <h1>Расходы</h1>
+                    <p class="sub">{{.CatCount}}</p>
+                </div>
+                <button class="button-add" data-modal-open="modal-category">Добавить категорию</button>
+            </header>
+
+            <section class="card-list">
+                {{range .Categories}}
+                    <div class="card">
+                        <div class="card-icon">{{.Emoji}}</div>
+                        <h3>{{.Name}}</h3>
+                        <strong class="card-total">{{.Spent}} ₽</strong>
+                        <span class="card-share">{{.Share}}% от всех трат</span>
+                        <form method="POST" action="/category/delete" class="inline-form">
+                            <input type="hidden" name="id" value="{{.ID}}">
+                            <button class="del" aria-label="Удалить">✕</button>
+                        </form>
+                    </div>
+                {{end}}
+            </section>
+        </div>
+    </main>
+
+    <dialog class="modal" id="modal-category">
+        <form method="POST" action="/category/add" class="modal-form">
+            <h2 class="modal-title">Новая категория</h2>
+
+            <div class="form-field">
+                <label for="c-name">Название категории</label>
+                <input id="c-name" type="text" name="category-name" placeholder="печенья" required autofocus>
+            </div>
+
+            <div class="form-field">
+                <label for="c-emoji">Иконка категории</label>
+                <input id="c-emoji" type="text" name="category-emoji" placeholder="🍪 ⌃⌘␣ (для macos)" required autofocus>
+            </div>
+
+            <div class="modal-actions">
+                <button class="button-secondary" type="button" data-modal-close>Отмена</button>
+                <button class="button-primary" type="submit">Добавить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toasts" aria-live="polite"></div>
+</body>
+</html>
